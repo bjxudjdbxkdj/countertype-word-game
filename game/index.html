@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#152925">
+  <meta name="description" content="A word game about splitting one strip of movable type into two opposite readings.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; img-src 'self' file: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Countertype — The Midnight Press</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./press.css">
+  <script defer src="./src/plates.js"></script>
+  <script defer src="./src/press.js"></script>
+  <script defer src="./src/render.js"></script>
+  <script defer src="./src/sound.js"></script>
+  <script defer src="./src/input.js"></script>
+  <script defer src="./src/main.js"></script>
+</head>
+<body>
+  <header class="masthead shell">
+    <div class="brand">
+      <img src="./mark.svg" width="42" height="42" alt="">
+      <div><strong>The Midnight Press</strong><span class="micro">A word puzzle in movable type</span></div>
+    </div>
+    <div class="mast-actions">
+      <button type="button" class="outline" id="help" aria-haspopup="dialog"><span aria-hidden="true">?</span> How to play</button>
+      <button type="button" class="outline sound" id="sound" aria-label="Sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>
+        </svg>
+        <span id="sound-label">Off</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="cover" id="cover" aria-labelledby="game-title">
+      <div class="cover-copy">
+        <p class="micro eyebrow"><span class="registration" aria-hidden="true">✳</span> THE DOUBLE-SIDED WORD GAME</p>
+        <h1 id="game-title">Counter<span>type.</span></h1>
+        <p class="cover-lead">One strip. Two words.</p>
+        <p class="cover-rule">Pick letters to read <strong>left to right.</strong> The leftovers spell another word <strong>right to left.</strong> Match both clues without moving a tile sideways.</p>
+        <button type="button" class="primary start" id="start">Start the press <span aria-hidden="true">→</span></button>
+        <p class="cover-keys">Click a tile or press its number <span class="key-dot">·</span> <kbd>Enter</kbd> to check</p>
+      </div>
+
+      <article class="demo paper" aria-labelledby="demo-title">
+        <div class="paper-edge micro"><span>FIG. 01 <span class="small-dot">/</span> WORKED EXAMPLE</span><span aria-hidden="true">+ &nbsp; ◉</span></div>
+        <h2 id="demo-title">Pull a proof.</h2>
+        <p class="demo-legend">Start with the word <strong>SPIRIT</strong>. Use each letter once.</p>
+        <div class="demo-strip" role="img" aria-label="In the strip SPIRIT, take the S, first I and R on the front. Read them left to right as SIR. Read the remaining P, I and T right to left as TIP.">
+          <div class="demo-lane front" aria-hidden="true">
+            <div class="lane-caption micro">FRONT <span class="direction">→</span></div>
+            <span class="demo-tile filled">S</span><span class="demo-tile"></span><span class="demo-tile filled">I</span><span class="demo-tile filled">R</span><span class="demo-tile"></span><span class="demo-tile"></span>
+          </div>
+          <div class="demo-lane back" aria-hidden="true">
+            <div class="lane-caption micro">BACK <span class="direction">←</span></div>
+            <span class="demo-tile"></span><span class="demo-tile filled">P</span><span class="demo-tile"></span><span class="demo-tile"></span><span class="demo-tile filled">I</span><span class="demo-tile filled">T</span>
+          </div>
+        </div>
+        <div class="readings demo-readings">
+          <div class="reading front"><span class="micro">FRONT WORD →</span><strong class="reading-word">SIR</strong><span class="clue">“A knight’s title.”</span></div>
+          <div class="reading back"><span class="micro">← BACK WORD</span><strong class="reading-word">TIP</strong><span class="clue">“Extra for a server.”</span></div>
+        </div>
+        <div class="paper-edge micro demo-foot"><span>06 STRIPS <span class="small-dot">/</span> 07 PROOFS</span><span>NO TIMER</span></div>
+      </article>
+    </section>
+
+    <section class="play" id="play" aria-labelledby="plate-title" hidden>
+      <header class="edition-head">
+        <div class="edition-copy">
+          <p class="micro eyebrow" id="plate-kicker"></p>
+          <h1 id="plate-title" tabindex="-1"></h1>
+          <p id="plate-caption"></p>
+        </div>
+        <div class="edition-number" aria-hidden="true"><span class="micro">PROOF</span><strong id="proof-number">01</strong><span class="micro">/ 07</span></div>
+      </header>
+      <div class="play-grid">
+        <article class="paper board" aria-label="Setting bench">
+          <div class="board-head">
+            <div><span class="micro">TYPE STRIP</span> <strong id="carrier"></strong></div>
+            <span class="micro" id="board-tag">FLIP TO SET</span>
+          </div>
+          <div class="galley">
+            <div class="lane-labels" aria-hidden="true">
+              <span class="front lane-caption micro">FRONT <b class="direction">→</b></span>
+              <span class="back lane-caption micro">BACK <b class="direction">←</b></span>
+            </div>
+            <div class="tile-strip" id="tiles" role="group" aria-label="Letter tiles"></div>
+          </div>
+          <div class="readings" id="live-readings">
+            <section class="reading front" id="front-card" aria-labelledby="front-label">
+              <div class="reading-head"><span class="micro" id="front-label">FRONT WORD →</span><span class="micro tally" id="front-count"></span></div>
+              <strong class="reading-word" id="front-word"></strong>
+              <span class="clue" id="front-clue"></span>
+            </section>
+            <section class="reading back" id="back-card" aria-labelledby="back-label">
+              <div class="reading-head"><span class="micro" id="back-label">← BACK WORD</span><span class="micro tally" id="back-count"></span></div>
+              <strong class="reading-word" id="back-word"></strong>
+              <span class="clue" id="back-clue"></span>
+            </section>
+          </div>
+          <p class="feedback" id="feedback" role="status"></p>
+          <div class="bench-actions">
+            <button type="button" class="primary" id="check">Check proof <kbd aria-hidden="true">↵</kbd></button>
+            <button type="button" class="tool-button" id="hint">Hint · flip one</button>
+            <button type="button" class="tool-button" id="reset">Reset</button>
+          </div>
+        </article>
+
+        <aside class="run-panel" aria-labelledby="run-title">
+          <div class="run-heading"><h2 id="run-title">Press run</h2><span class="micro" id="run-count"></span></div>
+          <ol class="run-track" id="run-track"></ol>
+          <div class="bench-guide">
+            <p><strong>Pick →</strong> Front letters read left to right.</p>
+            <p><strong>← Leave</strong> All other letters read backward.</p>
+            <p class="bench-keys">Click a tile or press its number<br><kbd>Enter</kbd> checks <span class="key-dot">·</span> <kbd>?</kbd> opens rules</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="finish" id="finish" aria-labelledby="finish-title" hidden>
+      <div class="finish-copy">
+        <div class="edition-seal" aria-hidden="true"><span>THE MIDNIGHT PRESS</span><strong>7/7</strong><span>EDITION COMPLETE</span></div>
+        <p class="micro eyebrow"><span class="registration" aria-hidden="true">✳</span> RUN COMPLETE</p>
+        <h1 id="finish-title" tabindex="-1">Fresh off<br>the press.</h1>
+        <p id="finish-message" class="finish-message"></p>
+        <button type="button" class="primary start" id="again">Run it again <span aria-hidden="true">↻</span></button>
+        <button type="button" class="outline" id="cover-link">Back to cover</button>
+      </div>
+      <article class="paper receipt" aria-labelledby="receipt-title">
+        <div class="paper-edge micro"><span>DOUBLE-SIDED EDITION</span><span aria-hidden="true">+ &nbsp; ◉</span></div>
+        <h2 id="receipt-title">Your edition</h2>
+        <div class="receipt-head micro" aria-hidden="true"><span>TYPE STRIP</span><span>FRONT →</span><span>← BACK</span></div>
+        <ol class="receipt-list" id="receipt-list"></ol>
+        <div class="paper-edge micro receipt-foot"><span id="receipt-clean"></span><span id="receipt-hints"></span></div>
+      </article>
+    </section>
+    <noscript><p>Countertype needs JavaScript enabled in your browser.</p></noscript>
+  </main>
+
+  <footer class="shell footer micro"><span>COUNTERTYPE <span class="key-dot">/</span> MIDNIGHT EDITION</span><span>SET BY HAND <span class="key-dot">✳</span> READ BOTH WAYS</span></footer>
+
+  <dialog class="paper rules" id="rules" aria-labelledby="rules-title">
+    <div class="paper-edge micro"><span>THE MIDNIGHT PRESS <span class="small-dot">/</span> RULES</span><button type="button" class="tool-button" id="close-rules" aria-label="Close rules">×</button></div>
+    <h2 id="rules-title">How to play</h2>
+    <ol class="rules-list">
+      <li><strong>Pick the front.</strong> Flip tiles up to read a word from left to right. Tiles stay in their columns.</li>
+      <li><strong>Read the back.</strong> Every tile you leave down makes the other word, read right to left.</li>
+      <li><strong>Match both clues.</strong> Check as often as you like. A hint moves one tile; a clean proof uses no hints.</li>
+    </ol>
+    <p class="rules-example"><strong>SPIRIT</strong> → pick <b class="front-word">SIR</b>; the other tiles, P I T, read backward as <b class="back-word">TIP</b>.</p>
+    <p>Print seven proofs across six strips. For the last proof, flip <strong>exactly one</strong> tile from the previous setting.</p>
+    <p class="rules-controls">Click a tile or press its number (<kbd>0</kbd> for tile 10). Press <kbd>Enter</kbd> to check or continue, <kbd>Backspace</kbd> to reset, and <kbd>?</kbd> for this page.</p>
+    <button type="button" class="primary" id="done-rules">Back to the press <span aria-hidden="true">→</span></button>
+  </dialog>
+</body>
+</html>
